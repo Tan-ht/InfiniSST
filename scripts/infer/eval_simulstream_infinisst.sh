@@ -28,7 +28,7 @@ Environment overrides:
   W2V2_PATH=ckpts/wav2vec/wav2_vec_vox_960h_pl.pt
   CHECKPOINT_PATH=ckpts/en-zh/pytorch_model.bin
   EVAL_ROOT=data/evaluation_data
-  EXP_ROOT=exp_results/simulstream/infinisst
+  EXP_ROOT=exp_results/simulstream
   LATENCY_MULTIPLIERS="1 2 3 4"
   LATENCY_MULTIPLIER=1
   BEAM=4
@@ -131,8 +131,8 @@ xpos=${XPOS:-0}
 rope=${ROPE:-1}
 always_cache_system_prompt=${ALWAYS_CACHE_SYSTEM_PROMPT:-1}
 
-exp_root=${EXP_ROOT:-${ROOT_PATH}/exp_results/simulstream/infinisst}
-run_name=${output_name:-${eval_data_name}}
+exp_root=${EXP_ROOT:-${ROOT_PATH}/exp_results/simulstream}
+run_name=${output_name:-infinisst}
 
 if [[ ! -x "${python_bin}" ]]; then
     echo "Missing Python executable: ${python_bin}" >&2
