@@ -53,7 +53,7 @@ output_name=${5:-}
 
 venv=${VENV:-${ROOT_PATH}/.venv}
 python_bin=${PYTHON:-${venv}/bin/python}
-simulstream_bin=${SIMULSTREAM_BIN:-${venv}/bin/simulstream_inference}
+infinisst_simulstream_runner=${INFINISST_SIMULSTREAM_RUNNER:-agents.simulstream_infinisst_inference}
 
 # Keep PyTorch bundled CUDA 12.4 libraries ahead of cluster-provided CUDA libs.
 nvidia_site_packages=${venv}/lib/python3.10/site-packages/nvidia
@@ -108,7 +108,6 @@ esac
 
 source_language=${SOURCE_LANGUAGE:-English}
 
-chunk_size=0.96
 
 if [[ -n "${LATENCY_MULTIPLIERS:-}" ]]; then
     read -r -a latency_multipliers <<< "${LATENCY_MULTIPLIERS}"
@@ -137,11 +136,6 @@ run_name=${output_name:-${eval_data_name}}
 
 if [[ ! -x "${python_bin}" ]]; then
     echo "Missing Python executable: ${python_bin}" >&2
-    exit 1
-fi
-if [[ ! -x "${simulstream_bin}" ]]; then
-    echo "Missing simulstream_inference: ${simulstream_bin}" >&2
-    echo "Install with: ${python_bin} -m pip install 'simulstream>=0.3.0'" >&2
     exit 1
 fi
 for required_file in "${wav_list}" "${target_segments}" "${checkpoint_path}" "${w2v2_path}"; do
@@ -268,6 +262,11 @@ EOF
 }
 
 for latency_multiplier in "${latency_multipliers[@]}"; do
+    chunk_size=$("${python_bin}" - "${latency_multiplier}" <<'PY'
+import sys
+print(f"{0.96 * int(sys.argv[1]):.2f}")
+PY
+)
     chunk_label=${chunk_size//./p}
         out_path=${exp_root}/${src_lang}-${tgt_lang}/${run_name}/lm${latency_multiplier}_chunk${chunk_label}_beam${beam}
         mkdir -p "${out_path}"
@@ -291,7 +290,7 @@ for latency_multiplier in "${latency_multipliers[@]}"; do
 
         : > "${metrics_log}"
 
-        "${simulstream_bin}" \
+        "${python_bin}" -m "${infinisst_simulstream_runner}" \
             --speech-processor-config "${runtime_config}" \
             --wav-list-file "${runtime_wav_list}" \
             --tgt-lang "${tgt_lang}" \
