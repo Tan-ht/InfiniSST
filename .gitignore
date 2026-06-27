@@ -14,3 +14,12 @@ profile/*
 debug*/
 debug.ipynb
 .idea
+# Local environments and generated assets
+.venv/
+ckpts/
+data/
+exp_results/
+slurm_logs/
+fairseq-0.12.2/
+flashinfer/
+data
